@@ -1,0 +1,48 @@
+DROP DATABASE IF EXISTS clinicavidamais;
+
+
+CREATE DATABASE clinicavidamais;
+
+
+USE clinicavidamais;
+
+
+CREATE TABLE usuarios (
+    id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    senha VARCHAR(255) NOT NULL,
+    tipo ENUM('ADMIN', 'ATENDENTE', 'MEDICO') NOT NULL
+);
+
+
+CREATE TABLE medicos (
+    id_medico INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    especialidade VARCHAR(50) NOT NULL,
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE
+);
+
+
+CREATE TABLE pacientes (
+    id_paciente INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    data_nascimento DATE,
+    telefone VARCHAR(20),
+    endereco VARCHAR(150)
+);
+
+
+CREATE TABLE consultas (
+    id_consulta INT AUTO_INCREMENT PRIMARY KEY,
+    id_paciente INT NOT NULL,
+    id_medico INT NOT NULL,
+    data_consulta DATE NOT NULL,
+    hora_consulta TIME NOT NULL,
+    status ENUM('AGENDADA', 'EM_ANDAMENTO', 'FINALIZADA') DEFAULT 'AGENDADA',
+
+    UNIQUE (id_paciente, id_medico, data_consulta),
+    FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente) ON DELETE CASCADE,
+    FOREIGN KEY (id_medico) REFERENCES medicos(id_medico) ON DELETE CASCADE
+);
+
